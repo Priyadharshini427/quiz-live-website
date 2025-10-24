@@ -1,0 +1,16 @@
+<div class="waiting-screen">
+  <div class="waiting-card">
+    <div class="waiting-icon">⏳</div>
+    <h1>Waiting for Quiz to Start</h1>
+    <p class="quiz-code-label">Quiz Code: <strong>{{ quizCode }}</strong></p>
+    <p class="waiting-message">The host will start the quiz soon...</p>
+    
+    <div class="loading-animation">
+      <div class="dot"></div>
+      <div class="dot"></div>
+      <div class="dot"></div>
+    </div>
+
+    <button class="back-btn" (click)="goBack()">Leave Quiz</button>
+  </div>
+</div>

@@ -1,0 +1,127 @@
+<div class="quiz-results">
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-container">
+        <div class="loading-spinner"></div>
+        <p>Loading results...</p>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error && !loading" class="error-container">
+        <div class="error-icon">⚠️</div>
+        <h3>Oops!</h3>
+        <p>{{ error }}</p>
+        <button class="btn btn-secondary" (click)="goHome()">Go Home</button>
+    </div>
+
+    <!-- Results Content -->
+    <ng-container *ngIf="!loading && !error && quiz">
+        <!-- Results Header -->
+        <div class="results-header">
+            <h2>{{ quiz.title || 'Quiz' }} - Results</h2>
+            <div class="quiz-stats">
+                <div class="stat">
+                    <strong>{{ participants.length }}</strong>
+                    Participants
+                </div>
+                <div class="stat">
+                    <strong>{{ quiz.questions?.length || 0 }}</strong>
+                    Questions
+                </div>
+            </div>
+        </div>
+        
+        <div class="results-content">
+            <!-- Podium for top 3 -->
+            <div class="podium" *ngIf="participants.length >= 2">
+                <!-- Second Place (if exists) -->
+                <div class="podium-place second" *ngIf="participants[1]">
+                    <div class="podium-medal">🥈</div>
+                    <div class="podium-info">
+                        <div class="podium-name">{{ participants[1].name }}</div>
+                        <div class="podium-score">
+                            {{ participants[1].score }}/{{ quiz.questions?.length }} 
+                            ({{ getPercentage(participants[1].score) }}%)
+                        </div>
+                    </div>
+                    <div class="podium-base second-place"></div>
+                </div>
+                
+                <!-- First Place -->
+                <div class="podium-place first" *ngIf="participants[0]">
+                    <div class="podium-medal">🥇</div>
+                    <div class="podium-info">
+                        <div class="podium-name">{{ participants[0].name }}</div>
+                        <div class="podium-score">
+                            {{ participants[0].score }}/{{ quiz.questions?.length }} 
+                            ({{ getPercentage(participants[0].score) }}%)
+                        </div>
+                    </div>
+                    <div class="podium-base first-place"></div>
+                </div>
+
+                <!-- Third Place (if exists) -->
+                <div class="podium-place third" *ngIf="participants[2]">
+                    <div class="podium-medal">🥉</div>
+                    <div class="podium-info">
+                        <div class="podium-name">{{ participants[2].name }}</div>
+                        <div class="podium-score">
+                            {{ participants[2].score }}/{{ quiz.questions?.length }} 
+                            ({{ getPercentage(participants[2].score) }}%)
+                        </div>
+                    </div>
+                    <div class="podium-base third-place"></div>
+                </div>
+            </div>
+            
+            <!-- Full Leaderboard -->
+            <div class="leaderboard" *ngIf="participants.length > 0">
+                <h3>Final Leaderboard</h3>
+                <div class="leaderboard-list">
+                    <div *ngFor="let participant of participants; let i = index" 
+                         class="leaderboard-item"
+                         [class.winner]="i === 0"
+                         [class.runner-up]="i === 1 || i === 2">
+                        <div class="rank">
+                            <span class="rank-number">{{ i + 1 }}</span>
+                            <span class="rank-medal" *ngIf="i < 3">
+                                {{ i === 0 ? '🥇' : (i === 1 ? '🥈' : '🥉') }}
+                            </span>
+                        </div>
+                        
+                        <div class="participant-info">
+                            <div class="participant-name">{{ participant.name }}</div>
+                            <div class="participant-score">
+                                {{ participant.score }}/{{ quiz.questions?.length }} 
+                                ({{ getPercentage(participant.score) }}%)
+                            </div>
+                        </div>
+                        
+                        <div class="score-bar">
+                            <div class="score-fill" 
+                                 [style.width.%]="getPercentage(participant.score)"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- No Participants -->
+            <div class="no-results" *ngIf="participants.length === 0">
+                <div class="no-results-icon">📊</div>
+                <h3>No Results Available</h3>
+                <p>No participants completed this quiz yet.</p>
+            </div>
+            
+            <!-- Action Buttons -->
+            <div class="results-actions">
+                <button class="btn btn-secondary" (click)="goHome()">
+                    Create New Quiz
+                </button>
+                <button class="btn btn-primary" 
+                        (click)="downloadResults()" 
+                        *ngIf="participants.length > 0">
+                    Download Results
+                </button>
+            </div>
+        </div>
+    </ng-container>
+</div>

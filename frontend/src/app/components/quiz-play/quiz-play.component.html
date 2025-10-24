@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Quiz Play Template</title>
+    <style>
+        .quiz-play {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 1rem;
+            min-height: 100vh;
+        }
+
+        .play-header {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 20px;
+            margin-bottom: 2rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+
+        .quiz-progress {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+
+        .question-counter {
+            font-size: 1.1rem;
+            color: #666;
+            font-weight: bold;
+        }
+
+        .score-display {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 15px;
+            font-weight: bold;
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: #e9ecef;
+            border-radius: 4px;
+            overflow: hidden;
+            margin-bottom: 1rem;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #667eea, #764ba2);
+            transition: width 0.3s ease;
+        }
+
+        .timer-section {
+            text-align: center;
+        }
+
+        .timer {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            background: #28a745;
+            border: 4px solid transparent;
+            transition: all 0.3s ease;
+        }
+
+        .timer.warning {
+            background: #ffc107;
+            animation: pulse 1s infinite;
+        }
+
+        .timer.danger {
+            background: #dc3545;
+            animation: pulse 0.5s infinite;
+        }
+
+        .question-container {
+            background: white;
+            border-radius: 25px;
+            padding: 3rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            min-height: 400px;
+        }
+
+        .question-text {
+            font-size: 1.8rem;
+            color: #333;
+            text-align: center;
+            margin-bottom: 3rem;
+            line-height: 1.4;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1.5rem;
+        }
+
+        .option-button {
+            background: #f8f9fa;
+            border: 3px solid #e9ecef;
+            border-radius: 20px;
+            padding: 1.5rem;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            min-height: 80px;
+            display: flex;
+            align-items: center;
+            position: relative;
+        }
+
+        .option-button:hover:not(.selected):not(.correct):not(.incorrect) {
+            background: #e9ecef;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        }
+
+        .option-button.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: scale(1.02);
+        }
+
+        .option-button.correct {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border-color: #28a745;
+        }
+
+        .option-button.incorrect {
+            background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%);
+            color: white;
+            border-color: #dc3545;
+        }
+
+        .option-button:disabled {
+            cursor: not-allowed;
+        }
+
+        .option-label {
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background: white;
+            padding: 0.2rem 0.5rem;
+            border-radius: 10px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            color: #666;
+        }
+
+        .score-feedback {
+            background: white;
+            border-radius: 20px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            text-align: center;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            animation: slideDown 0.5s ease;
+        }
+
+        .score-feedback.correct {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+        }
+
+        .score-feedback.incorrect {
+            background: linear-gradient(135deg, #dc3545 0%, #e74c3c 100%);
+            color: white;
+        }
+
+        .feedback-icon {
+            font-size: 3rem;
+            margin-bottom: 1rem;
+        }
+
+        .feedback-title {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin-bottom: 0.5rem;
+        }
+
+        .feedback-points {
+            font-size: 1.3rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .feedback-total {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .controls-section {
+            text-align: center;
+        }
+
+        .next-question-btn {
+            background: linear-gradient(135deg, #28a745 0%, #20c997 100%);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 25px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .next-question-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(40, 167, 69, 0.3);
+        }
+
+        .next-question-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .loading-container {
+            text-align: center;
+            padding: 4rem;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 50px;
+            height: 50px;
+            border: 4px solid #e9ecef;
+            border-top: 4px solid #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        .error-container {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            margin: 2rem 0;
+        }
+
+        .waiting-screen {
+            text-align: center;
+            padding: 4rem 2rem;
+        }
+
+        .waiting-icon {
+            font-size: 4rem;
+            margin-bottom: 2rem;
+        }
+
+        .waiting-message {
+            font-size: 1.5rem;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .waiting-subtitle {
+            color: #666;
+            font-size: 1.1rem;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @media (max-width: 768px) {
+            .quiz-play {
+                padding: 0.5rem;
+            }
+
+            .question-container {
+                padding: 2rem 1.5rem;
+            }
+
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .question-text {
+                font-size: 1.4rem;
+            }
+
+            .timer {
+                width: 60px;
+                height: 60px;
+                font-size: 1.4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="quiz-play">
+        <!-- Loading State -->
+        <div *ngIf="isLoading()" class="loading-container">
+            <div class="loading-spinner"></div>
+            <p>Loading question...</p>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="hasError()" class="error-container">
+            <h3>Oops!</h3>
+            <p>{{ getErrorMessage() }}</p>
+            <button class="next-question-btn" (click)="showResults()">View Results</button>
+        </div>
+
+        <!-- Quiz Content -->
+        <div *ngIf="!isLoading() && !hasError() && currentQuestion">
+            <!-- Header -->
+            <div class="play-header">
+                <div class="quiz-progress">
+                    <div class="question-counter">
+                        Question {{ currentQuestion.number }} of {{ currentQuestion.total }}
+                    </div>
+                    <div class="score-display">
+                        Score: {{ currentScore }}
+                    </div>
+                </div>
+
+                <div class="progress-bar">
+                    <div class="progress-fill" [style.width.%]="getProgressPercentage()"></div>
+                </div>
+
+                <div class="timer-section">
+                    <div class="timer" 
+                         [style.background-color]="getTimerColor()"
+                         [class.warning]="timeLeft <= 20 && timeLeft > 10"
+                         [class.danger]="timeLeft <= 10">
+                        {{ timeLeft }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Score Feedback (shown after answer) -->
+            <div *ngIf="showingAnswer && !isHost && selectedAnswer !== null" 
+                 class="score-feedback"
+                 [class.correct]="pointsEarned > 0"
+                 [class.incorrect]="pointsEarned === 0">
+                
+                <div class="feedback-icon">
+                    {{ pointsEarned > 0 ? '✓' : '✗' }}
+                </div>
+                
+                <div class="feedback-title">
+                    {{ pointsEarned > 0 ? 'Correct!' : 'Incorrect' }}
+                </div>
+                
+                <div class="feedback-points" *ngIf="pointsEarned > 0">
+                    +{{ pointsEarned }} points
+                </div>
+                
+                <div class="feedback-total">
+                    Total Score: {{ currentScore }}
+                </div>
+            </div>
+
+            <!-- Question -->
+            <div class="question-container">
+                <h2 class="question-text">{{ currentQuestion.text }}</h2>
+
+                <div class="options-grid">
+                    <button 
+                        *ngFor="let option of currentQuestion.options; let i = index"
+                        class="option-button"
+                        [class.selected]="isAnswerSelected(i)"
+                        [class.correct]="showingAnswer && isAnswerCorrect(i)"
+                        [class.incorrect]="showingAnswer && isAnswerSelected(i) && !isAnswerCorrect(i)"
+                        [disabled]="!canSelectAnswer()"
+                        (click)="selectAnswer(i)">
+                        
+                        <span class="option-label">{{ String.fromCharCode(65 + i) }}</span>
+                        {{ option }}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls-section" *ngIf="showingAnswer">
+                <!-- Host Controls -->
+                <button 
+                    *ngIf="isHost && hasNextQuestion()"
+                    class="next-question-btn"
+                    (click)="nextQuestion()">
+                    Next Question
+                </button>
+
+                <button 
+                    *ngIf="isHost && !hasNextQuestion()"
+                    class="next-question-btn"
+                    (click)="showResults()">
+                    Show Results
+                </button>
+
+                <!-- Participant Controls -->
+                <div *ngIf="!isHost">
+                    <!-- Show next button -->
+                    <button 
+                        *ngIf="hasNextQuestion()"
+                        class="next-question-btn"
+                        (click)="nextQuestion()">
+                        Next Question
+                    </button>
+
+                    <!-- Show view results button if no more questions -->
+                    <button 
+                        *ngIf="!hasNextQuestion()"
+                        class="next-question-btn"
+                        (click)="showResults()">
+                        View Results
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Waiting Screen -->
+        <div *ngIf="!currentQuestion && !isLoading() && !hasError()" class="waiting-screen">
+            <div class="waiting-icon">⏳</div>
+            <h3 class="waiting-message">Waiting for quiz to start...</h3>
+            <p class="waiting-subtitle">The host will begin the quiz shortly</p>
+        </div>
+    </div>
+</body>
+</html>

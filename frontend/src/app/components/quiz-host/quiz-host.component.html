@@ -1,0 +1,116 @@
+<div class="quiz-host-container" *ngIf="currentQuiz">
+  <div class="host-card">
+    <!-- Header -->
+    <div class="header">
+      <h1 class="quiz-title">{{ currentQuiz.title }}</h1>
+      <p class="quiz-subtitle" *ngIf="currentQuiz.description">{{ currentQuiz.description }}</p>
+    </div>
+
+    <!-- Quiz Code Section -->
+    <div class="code-section">
+      <div class="code-label">Quiz Code</div>
+      <div class="code-display">
+        <span class="code-value">{{ quizCode }}</span>
+        <button class="copy-btn" (click)="copyQuizCode()" title="Copy Code">
+          📋 Copy
+        </button>
+      </div>
+      <p class="code-hint">Share this code with participants</p>
+    </div>
+
+    <!-- Stats Grid -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Participants</div>
+        <div class="stat-value">{{ getParticipantCount() }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Questions</div>
+        <div class="stat-value">{{ currentQuiz.questions?.length || 0 }}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Duration</div>
+        <div class="stat-value">~{{ (currentQuiz.questions?.length || 0) * 30 }}s</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Status</div>
+        <div class="stat-value" [class.started]="isQuizStarted">
+          {{ isQuizStarted ? 'Started' : 'Waiting' }}
+        </div>
+      </div>
+    </div>
+
+    <!-- Participants Section -->
+    <div class="participants-section">
+      <div class="section-header">
+        <h3>Participants</h3>
+        <span class="badge">{{ getParticipantCount() }} joined</span>
+      </div>
+
+      <div class="participants-grid" *ngIf="participants.length > 0; else noParticipants">
+        <div class="participant-card" 
+             *ngFor="let participant of participants; trackBy: trackParticipant">
+          <div class="participant-avatar">
+            {{ getParticipantInitials(participant.name) }}
+          </div>
+          <div class="participant-info">
+            <div class="participant-name">{{ participant.name }}</div>
+            <div class="status-badge" [class.online]="participant.is_connected">
+              <span class="status-dot"></span>
+              {{ participant.is_connected ? 'Online' : 'Offline' }}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <ng-template #noParticipants>
+        <div class="empty-state">
+          <div class="empty-icon">👥</div>
+          <p class="empty-text">Waiting for participants to join...</p>
+          <p class="empty-hint">Share the quiz code above to get started</p>
+        </div>
+      </ng-template>
+    </div>
+
+    <!-- Error Message -->
+    <div class="alert alert-error" *ngIf="hasError()">
+      <span class="alert-icon">⚠️</span>
+      <span>{{ getErrorMessage() }}</span>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="actions">
+      <button class="btn btn-secondary" 
+              (click)="endQuiz()" 
+              [disabled]="isLoading()">
+        End Quiz
+      </button>
+      
+      <button class="btn btn-primary" 
+              (click)="startQuiz()" 
+              [disabled]="isLoading() || isQuizStarted || participants.length === 0">
+        <span *ngIf="!isLoading()">🚀 Start Quiz</span>
+        <span *ngIf="isLoading()" class="loading-text">
+          <span class="spinner-small"></span>
+          Starting...
+        </span>
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Loading State -->
+<div class="loading-container" *ngIf="!currentQuiz && !hasError()">
+  <div class="spinner-large"></div>
+  <p>Loading quiz...</p>
+</div>
+
+<!-- Error State -->
+<div class="error-container" *ngIf="!currentQuiz && hasError()">
+  <div class="error-icon-large">❌</div>
+  <h2>Failed to Load Quiz</h2>
+  <p>{{ getErrorMessage() }}</p>
+  <button class="btn btn-primary" (click)="loadQuizData()">
+    Retry
+  </button>
+</div>

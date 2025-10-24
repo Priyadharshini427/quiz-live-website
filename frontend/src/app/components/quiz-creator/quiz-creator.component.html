@@ -1,0 +1,169 @@
+<div class="quiz-creator">
+  <div class="creator-header">
+    <button class="back-btn" (click)="goBack()" type="button" title="Go back to main menu">
+      ← Back to Menu
+    </button>
+    <h2 class="creator-title">Create Your Quiz</h2>
+  </div>
+
+  <form [formGroup]="quizForm" (ngSubmit)="onSubmit()" class="creator-form">
+    <!-- Quiz Details Section -->
+    <div class="form-section">
+      <div class="section-header">
+        <h3>Quiz Details</h3>
+        <p>Basic information about your quiz</p>
+      </div>
+
+      <div class="form-group">
+        <label for="title">Quiz Title *</label>
+        <input 
+          type="text" 
+          id="title" 
+          formControlName="title"
+          placeholder="Enter a catchy quiz title"
+          [class.error]="quizForm.get('title')?.invalid && quizForm.get('title')?.touched">
+        <div class="field-error" *ngIf="quizForm.get('title')?.invalid && quizForm.get('title')?.touched">
+          <span *ngIf="quizForm.get('title')?.errors?.['required']">Quiz title is required</span>
+          <span *ngIf="quizForm.get('title')?.errors?.['minlength']">Title must be at least 3 characters long</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description (Optional)</label>
+        <textarea 
+          id="description" 
+          formControlName="description"
+          rows="3"
+          placeholder="Brief description of your quiz">
+        </textarea>
+      </div>
+
+      <!-- Host Name Field - MOVED HERE -->
+      <div class="form-group">
+        <label for="hostName">Host Name *</label>
+        <input 
+          type="text" 
+          id="hostName" 
+          formControlName="hostName"
+          placeholder="Enter your name as the quiz host"
+          [class.error]="quizForm.get('hostName')?.invalid && quizForm.get('hostName')?.touched">
+        <div class="field-error" *ngIf="quizForm.get('hostName')?.invalid && quizForm.get('hostName')?.touched">
+          <span *ngIf="quizForm.get('hostName')?.errors?.['required']">Host name is required</span>
+          <span *ngIf="quizForm.get('hostName')?.errors?.['minlength']">Host name must be at least 2 characters long</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Questions Section -->
+    <div class="form-section">
+      <div class="section-header">
+        <h3>Questions</h3>
+        <p>Create multiple choice questions for your quiz</p>
+      </div>
+
+      <div class="questions-container" formArrayName="questions">
+        <div 
+          *ngFor="let question of questionsControls; let i = index" 
+          class="question-builder"
+          [formGroupName]="i">
+          
+          <div class="question-header">
+            <h4>Question {{ i + 1 }}</h4>
+            <button 
+              *ngIf="questions.length > 1"
+              type="button"
+              class="remove-question-btn"
+              (click)="removeQuestion(i)">
+              ×
+            </button>
+          </div>
+
+          <div class="form-group">
+            <label [for]="'question-text-' + i">Question Text *</label>
+            <input 
+              type="text" 
+              [id]="'question-text-' + i"
+              formControlName="text"
+              placeholder="Enter your question"
+              [class.error]="question.get('text')?.invalid && question.get('text')?.touched">
+            <div class="field-error" *ngIf="question.get('text')?.invalid && question.get('text')?.touched">
+              Question text is required
+            </div>
+          </div>
+
+          <div class="options-section" formArrayName="options">
+            <label class="options-label">Answer Options *</label>
+            <div class="options-grid">
+              <div 
+                *ngFor="let option of getQuestionOptions(i).controls; let j = index" 
+                class="option-input"
+                [class.selected]="question.get('correctAnswer')?.value === j"
+                [formGroupName]="j">
+                
+                <input 
+                  type="radio" 
+                  [name]="'correct-' + i"
+                  [id]="'radio-' + i + '-' + j"
+                  (click)="onCorrectAnswerChange(i, j)"
+                  [checked]="question.get('correctAnswer')?.value === j"
+                  class="radio-input">
+                
+                <input 
+                  type="text" 
+                  formControlName="text"
+                  [placeholder]="'Option ' + (j + 1) + (j < 2 ? ' *' : '')"
+                  class="option-text"
+                  [class.required]="j < 2"
+                  [class.error]="j < 2 && !option.get('text')?.value?.trim() && option.get('text')?.touched">
+              </div>
+            </div>
+            <p class="options-help">Select the correct answer and fill at least 2 options</p>
+            
+            <!-- Validation for correct answer selection -->
+            <div class="field-error" *ngIf="question.get('correctAnswer')?.value === null && question.get('correctAnswer')?.touched">
+              Please select the correct answer
+            </div>
+          </div>
+
+          <div class="question-validation" 
+               *ngIf="!validateQuestion(i) && (question.get('text')?.touched || question.get('correctAnswer')?.touched)">
+            <span class="validation-error">
+              Please complete this question with text, at least 2 options, and select the correct answer
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <button type="button" class="add-question-btn" (click)="addQuestion()">
+        + Add Question
+      </button>
+    </div>
+
+    <!-- Submit Section -->
+    <div class="form-section">
+      <div class="submit-section">
+        <button 
+          type="submit" 
+          class="create-quiz-btn"
+          [disabled]="isLoading()"
+          [class.loading]="isLoading()">
+          
+          <span *ngIf="!isLoading()">Create Quiz</span>
+          <span *ngIf="isLoading()" class="loading-text">
+            Creating Quiz
+            <span class="loading-dots">...</span>
+          </span>
+        </button>
+
+        <!-- Status Messages -->
+        <div *ngIf="hasError()" class="status-message error">
+          {{ getErrorMessage() }}
+        </div>
+
+        <div *ngIf="hasSuccess()" class="status-message success">
+          {{ getSuccessMessage() }}
+        </div>
+      </div>
+    </div>
+  </form>
+</div>

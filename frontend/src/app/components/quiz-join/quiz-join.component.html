@@ -1,0 +1,82 @@
+<div class="quiz-join">
+  <!-- Show Join Form when not waiting -->
+  <div class="join-container" *ngIf="!isWaitingForQuiz">
+    <div class="join-header">
+      <h2>Join Quiz</h2>
+      <p class="join-subtitle">Enter the quiz code and your name to participate</p>
+    </div>
+
+    <form class="join-form" (ngSubmit)="onSubmit()" [formGroup]="joinForm">
+      <div class="form-group">
+        <label for="code">Quiz Code</label>
+        <input 
+          type="text" 
+          id="code" 
+          formControlName="code"
+          class="quiz-code-input"
+          placeholder="ABC123"
+          maxlength="6"
+          (input)="onCodeInput($event)"
+          [class.error]="isFieldInvalid('code')">
+        <div class="form-help">Enter the 6-character code provided by your quiz host</div>
+        <span class="field-error" *ngIf="isFieldInvalid('code')">
+          {{ getFieldError('code') }}
+        </span>
+      </div>
+
+      <div class="form-group">
+        <label for="name">Your Name</label>
+        <input 
+          type="text" 
+          id="name" 
+          formControlName="name"
+          placeholder="Enter your name"
+          [class.error]="isFieldInvalid('name')">
+        <div class="form-help">This name will be displayed on the leaderboard</div>
+        <span class="field-error" *ngIf="isFieldInvalid('name')">
+          {{ getFieldError('name') }}
+        </span>
+      </div>
+
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="goBack()">
+          Back
+        </button>
+        <button type="submit" class="btn btn-primary" [disabled]="isLoading()">
+          <span *ngIf="!isLoading()">Join Quiz</span>
+          <span *ngIf="isLoading()" class="loading-content">
+            <span class="loading-spinner"></span>
+            Joining...
+          </span>
+        </button>
+      </div>
+
+      <div *ngIf="hasError()" class="status-message error">
+        {{ getErrorMessage() }}
+      </div>
+    </form>
+  </div>
+
+  <!-- Show Waiting Screen after successfully joining -->
+  <div class="waiting-container" *ngIf="isWaitingForQuiz">
+    <div class="waiting-card">
+      <div class="waiting-icon">⏳</div>
+      <h1 class="waiting-title">Waiting for Quiz to Start</h1>
+      <div class="quiz-code-display">
+        <span class="code-label">Quiz Code:</span>
+        <span class="code-value">{{ currentQuizCode }}</span>
+      </div>
+      <p class="waiting-message">The host will start the quiz soon. Please wait...</p>
+      
+      <div class="loading-dots">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </div>
+
+      <div class="waiting-info">
+        <p>Once the quiz starts, you'll be automatically redirected to the game screen.</p>
+      </div>
+    </div>
+  </div>
+</div>
